@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cover Letter Generator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #fdf4ef;
+    color: #3a2a22;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #fff;
+    border-bottom: 2px solid #f4c0a8;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .header-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #f4c0a8, #e8916c);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  header h1 { font-size: 1.25rem; font-weight: 700; color: #3a2a22; }
+  header p { font-size: 0.78rem; color: #8a6658; margin-top: 1px; }
+
+  .api-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .api-row input {
+    font-size: 0.82rem;
+    padding: 7px 12px;
+    border: 1.5px solid #f4c0a8;
+    border-radius: 8px;
+    background: #fff9f6;
+    width: 260px;
+    color: #3a2a22;
+    outline: none;
+  }
+  .api-row input:focus { border-color: #e8916c; }
+
+  .api-badge {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .api-badge.saved { background: #d4edda; color: #155724; }
+  .api-badge.missing { background: #ffeeba; color: #856404; }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 820px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: #fff;
+    border-radius: 16px;
+    border: 1.5px solid #f4c0a8;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    background: linear-gradient(135deg, #fdf4ef, #fde8db);
+    padding: 16px 20px;
+    border-bottom: 1.5px solid #f4c0a8;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .panel-header h2 { font-size: 0.95rem; font-weight: 700; color: #3a2a22; }
+  .panel-header .icon { font-size: 1.1rem; }
+
+  .panel-body { padding: 20px; }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #6b4c40;
+    margin-bottom: 5px;
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid #f4c0a8;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    color: #3a2a22;
+    background: #fff9f6;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    border-color: #e8916c;
+    background: #fff;
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid #f4c0a8;
+    background: #fff9f6;
+    color: #6b4c40;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .pill:hover { border-color: #e8916c; background: #fde8db; }
+  .pill.active {
+    background: linear-gradient(135deg, #f4c0a8, #e8916c);
+    border-color: #e8916c;
+    color: #fff;
+  }
+
+  .generate-btn {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, #f4a580, #e8916c);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: opacity 0.2s, transform 0.1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .generate-btn:hover { opacity: 0.9; }
+  .generate-btn:active { transform: scale(0.98); }
+  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .output-panel .panel-body { padding: 16px 20px; }
+
+  .output-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .meta-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #fde8db;
+    color: #b05830;
+    border: 1px solid #f4c0a8;
+  }
+
+  .badge.green { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+  .badge.yellow { background: #ffeeba; color: #856404; border-color: #ffc107; }
+  .badge.red { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+
+  .action-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid #f4c0a8;
+    background: #fff9f6;
+    color: #6b4c40;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .action-btn:hover { background: #fde8db; border-color: #e8916c; }
+  .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .letter-card {
+    background: #fff;
+    border: 1.5px solid #e8e0da;
+    border-radius: 12px;
+    padding: 24px 28px;
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: #3a2a22;
+    min-height: 300px;
+    box-shadow: 0 2px 12px rgba(180,100,60,0.07);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .letter-card.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    color: #c0a090;
+    min-height: 300px;
+  }
+
+  .letter-card .empty-icon { font-size: 3rem; opacity: 0.4; }
+  .letter-card .empty-text { font-size: 0.88rem; text-align: center; max-width: 240px; }
+
+  mark.kw {
+    background: #fff3cd;
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 2px;
+    font-weight: 600;
+  }
+
+  .loading-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 200px;
+    color: #8a6658;
+  }
+
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid #f4c0a8;
+    border-top-color: #e8916c;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .improve-section {
+    grid-column: 1 / -1;
+    background: #fff;
+    border-radius: 16px;
+    border: 1.5px solid #f4c0a8;
+    padding: 18px 22px;
+  }
+
+  .improve-section h3 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #6b4c40;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  .improve-btns {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .improve-btn {
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid #f4c0a8;
+    background: linear-gradient(135deg, #fff9f6, #fde8db);
+    color: #6b4c40;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  .improve-btn:hover { border-color: #e8916c; box-shadow: 0 2px 8px rgba(180,100,60,0.12); }
+  .improve-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .saved-section {
+    grid-column: 1 / -1;
+    background: #fff;
+    border-radius: 16px;
+    border: 1.5px solid #f4c0a8;
+    padding: 18px 22px;
+  }
+
+  .saved-section h3 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #6b4c40;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  .saved-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .saved-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fff9f6;
+    border: 1px solid #f4c0a8;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .saved-item:hover { background: #fde8db; }
+
+  .saved-item-label {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #3a2a22;
+  }
+
+  .saved-item-meta {
+    font-size: 0.72rem;
+    color: #8a6658;
+    margin-top: 1px;
+  }
+
+  .saved-item-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #c0a090;
+    font-size: 1rem;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: color 0.1s;
+  }
+
+  .saved-item-del:hover { color: #e8916c; }
+
+  .empty-saved {
+    font-size: 0.83rem;
+    color: #c0a090;
+    padding: 8px 0;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #3a2a22;
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .error-msg {
+    background: #fff3f0;
+    border: 1.5px solid #f4c0a8;
+    border-left: 4px solid #e8916c;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.84rem;
+    color: #7a3020;
+    margin-top: 12px;
+  }
+
+  section.divider {
+    border-top: 1.5px solid #f4c0a8;
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+
+  @media (max-width: 820px) {
+    .improve-section, .saved-section { grid-column: 1; }
+    .form-row { grid-template-columns: 1fr; }
+    .api-row input { width: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="header-icon">✉️</div>
+    <div>
+      <h1>Cover Letter Generator</h1>
+      <p>Personalized, human-sounding letters with Gemini AI</p>
+    </div>
+  </div>
+  <div class="api-row">
+    <input type="password" id="apiKeyInput" placeholder="Gemini API key..." autocomplete="off">
+    <span class="api-badge missing" id="apiBadge">No key</span>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: Input Panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="icon">📝</span>
+      <h2>Your Information</h2>
+    </div>
+    <div class="panel-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nameInput">Your name</label>
+          <input type="text" id="nameInput" placeholder="Alex Johnson">
+        </div>
+        <div class="form-group">
+          <label for="jobTitleInput">Job title applying for</label>
+          <input type="text" id="jobTitleInput" placeholder="Software Engineer Intern">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="companyInput">Company name</label>
+        <input type="text" id="companyInput" placeholder="Google, Stripe, Figma...">
+      </div>
+
+      <div class="form-group">
+        <label for="backgroundInput">Your background</label>
+        <textarea id="backgroundInput" rows="3" placeholder="CS sophomore at XYZ University, 2 years of Python experience, built 3 full-stack projects including a SaaS app with 200+ users..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="skillsInput">Key skills (comma-separated)</label>
+        <input type="text" id="skillsInput" placeholder="Python, React, SQL, REST APIs, Git">
+      </div>
+
+      <div class="form-group">
+        <label for="jdInput">Job description <span style="font-weight:400;color:#c0a090">(optional — enables keyword matching)</span></label>
+        <textarea id="jdInput" rows="4" placeholder="Paste the job description here for best results and keyword score..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Tone</label>
+        <div class="pill-group" id="toneGroup">
+          <div class="pill active" data-value="Professional">Professional</div>
+          <div class="pill" data-value="Enthusiastic">Enthusiastic</div>
+          <div class="pill" data-value="Concise">Concise</div>
+          <div class="pill" data-value="Storytelling">Storytelling</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Length</label>
+        <div class="pill-group" id="lengthGroup">
+          <div class="pill" data-value="Short (3 paragraphs)">Short</div>
+          <div class="pill active" data-value="Standard (4 paragraphs)">Standard</div>
+          <div class="pill" data-value="Detailed (5 paragraphs)">Detailed</div>
+        </div>
+      </div>
+
+      <button class="generate-btn" id="generateBtn" onclick="generateLetter()">
+        <span>✨</span> Generate Cover Letter
+      </button>
+
+      <div id="errorMsg" class="error-msg" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Output Panel -->
+  <div class="panel output-panel">
+    <div class="panel-header">
+      <span class="icon">📄</span>
+      <h2>Generated Cover Letter</h2>
+    </div>
+    <div class="panel-body">
+      <div class="output-meta">
+        <div class="meta-badges">
+          <span class="badge" id="wordCountBadge" style="display:none">0 words</span>
+          <span class="badge" id="keywordBadge" style="display:none">0% match</span>
+        </div>
+        <div class="action-btns">
+          <button class="action-btn" id="copyBtn" onclick="copyLetter()" disabled>📋 Copy</button>
+          <button class="action-btn" id="downloadBtn" onclick="downloadLetter()" disabled>⬇️ Download</button>
+          <button class="action-btn" id="regenerateBtn" onclick="regenerateLetter()" disabled>🔄 Regenerate</button>
+        </div>
+      </div>
+
+      <div id="letterOutput" class="letter-card empty">
+        <div class="empty-icon">✉️</div>
+        <div class="empty-text">Fill in your info and click "Generate" to create your cover letter</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Improve Section -->
+  <div class="improve-section">
+    <h3>✨ Improve this letter</h3>
+    <div class="improve-btns">
+      <button class="improve-btn" id="moreSpecificBtn" onclick="improveLetter('specific')" disabled>
+        🎯 Make it more specific
+      </button>
+      <button class="improve-btn" id="shorterBtn" onclick="improveLetter('shorter')" disabled>
+        ✂️ Make it shorter
+      </button>
+      <button class="improve-btn" id="strongerOpeningBtn" onclick="improveLetter('opening')" disabled>
+        💥 Stronger opening
+      </button>
+    </div>
+  </div>
+
+  <!-- Saved Letters -->
+  <div class="saved-section">
+    <h3>🗂️ Saved letters <span style="font-weight:400;color:#c0a090;font-size:0.78rem">(last 5)</span></h3>
+    <div id="savedList" class="saved-list">
+      <div class="empty-saved">No saved letters yet. Generated letters are saved automatically.</div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // State
+  let currentLetter = '';
+  let currentKeywords = [];
+  let selectedTone = 'Professional';
+  let selectedLength = 'Standard (4 paragraphs)';
+
+  // Init
+  const saved = JSON.parse(localStorage.getItem('cl_apiKey') || 'null');
+  if (saved) {
+    document.getElementById('apiKeyInput').value = saved;
+    updateApiBadge(true);
+  }
+
+  document.getElementById('apiKeyInput').addEventListener('input', function() {
+    const val = this.value.trim();
+    localStorage.setItem('cl_apiKey', JSON.stringify(val));
+    updateApiBadge(!!val);
+  });
+
+  function updateApiBadge(has) {
+    const b = document.getElementById('apiBadge');
+    b.textContent = has ? 'Key saved' : 'No key';
+    b.className = 'api-badge ' + (has ? 'saved' : 'missing');
+  }
+
+  // Pill selectors
+  document.querySelectorAll('#toneGroup .pill').forEach(p => {
+    p.addEventListener('click', function() {
+      document.querySelectorAll('#toneGroup .pill').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+      selectedTone = this.dataset.value;
+    });
+  });
+
+  document.querySelectorAll('#lengthGroup .pill').forEach(p => {
+    p.addEventListener('click', function() {
+      document.querySelectorAll('#lengthGroup .pill').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+      selectedLength = this.dataset.value;
+    });
+  });
+
+  // Generate
+  async function generateLetter() {
+    const apiKey = document.getElementById('apiKeyInput').value.trim();
+    const name = document.getElementById('nameInput').value.trim();
+    const jobTitle = document.getElementById('jobTitleInput').value.trim();
+    const company = document.getElementById('companyInput').value.trim();
+    const background = document.getElementById('backgroundInput').value.trim();
+    const skills = document.getElementById('skillsInput').value.trim();
+    const jd = document.getElementById('jdInput').value.trim();
+
+    hideError();
+
+    if (!apiKey) return showError('Please enter your Gemini API key at the top.');
+    if (!name) return showError('Please enter your name.');
+    if (!jobTitle) return showError('Please enter the job title.');
+    if (!company) return showError('Please enter the company name.');
+    if (!background) return showError('Please describe your background.');
+
+    const prompt = `Write a ${selectedLength} cover letter for ${name} applying for ${jobTitle} at ${company}.
+
+About the applicant: ${background}
+Key skills: ${skills}
+${jd ? 'Job description: ' + jd : ''}
+Tone: ${selectedTone}
+
+Requirements:
+- Open with a strong hook — not "I am writing to apply for..."
+- Show genuine enthusiasm for ${company} specifically
+- Connect their background directly to the role
+- End with a confident call to action
+- Sound like a real human, not a template
+- Do NOT use clichés like "team player", "hardworking", "passionate"
+
+Return JSON: { "coverLetter": "full cover letter text with proper paragraph breaks using \\n\\n" }`;
+
+    await callGemini(prompt, apiKey, jd);
+  }
+
+  async function callGemini(prompt, apiKey, jd = '') {
+    setLoading(true);
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `API error ${res.status}`);
+      }
+
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!raw) throw new Error('Empty response from Gemini.');
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        const match = raw.match(/"coverLetter"\s*:\s*"([\s\S]+?)"\s*[},]/);
+        if (match) parsed = { coverLetter: match[1].replace(/\\n/g, '\n') };
+        else throw new Error('Could not parse response JSON.');
+      }
+
+      currentLetter = parsed.coverLetter || '';
+      renderLetter(currentLetter, jd || document.getElementById('jdInput').value.trim());
+      saveLetter(currentLetter);
+      setLoading(false);
+    } catch (e) {
+      setLoading(false);
+      showError('Error: ' + e.message);
+    }
+  }
+
+  function renderLetter(text, jd) {
+    const el = document.getElementById('letterOutput');
+    el.classList.remove('empty');
+
+    // Extract JD keywords
+    currentKeywords = [];
+    if (jd) {
+      const stop = new Set(['the','a','an','and','or','but','in','on','at','to','for','of','with','is','are','will','we','our','you','your','their','have','has','be','by','as','this','that','it','from','can','may','all','not','any','who','also','both','each','more','most','other','some','such','than','then','these','they','those','use','when','where','while','which','within','without','would','could','should','about','after','before','between','during','through','very','well','new','just','like','over','per','so','up','its','if','do','how','into','no','out','set','take','was']);
+      const words = jd.toLowerCase().match(/\b[a-z][a-z0-9+#.-]{2,}\b/g) || [];
+      const freq = {};
+      words.forEach(w => { if (!stop.has(w)) freq[w] = (freq[w]||0)+1; });
+      currentKeywords = Object.entries(freq)
+        .sort((a,b) => b[1]-a[1])
+        .slice(0, 30)
+        .map(([w]) => w);
+    }
+
+    // Highlight keywords
+    let html = escHtml(text);
+    if (currentKeywords.length) {
+      const lowerText = text.toLowerCase();
+      const matched = [];
+      currentKeywords.forEach(kw => {
+        if (lowerText.includes(kw)) matched.push(kw);
+      });
+
+      // Replace keywords with highlights
+      matched.forEach(kw => {
+        const re = new RegExp('\\b(' + escRegex(kw) + ')\\b', 'gi');
+        html = html.replace(re, '<mark class="kw">$1</mark>');
+      });
+
+      // Keyword match score
+      const score = currentKeywords.length ? Math.round((matched.length / currentKeywords.length) * 100) : 0;
+      const badge = document.getElementById('keywordBadge');
+      badge.style.display = 'inline-block';
+      badge.textContent = `${score}% keyword match`;
+      badge.className = 'badge ' + (score >= 60 ? 'green' : score >= 35 ? 'yellow' : 'red');
+    } else {
+      document.getElementById('keywordBadge').style.display = 'none';
+    }
+
+    el.innerHTML = html.replace(/\n\n/g, '</p><p style="margin-top:1em">').replace(/\n/g, '<br>');
+
+    // Word count
+    const words = text.trim().split(/\s+/).length;
+    const wb = document.getElementById('wordCountBadge');
+    wb.style.display = 'inline-block';
+    wb.textContent = `${words} words`;
+
+    // Enable buttons
+    ['copyBtn','downloadBtn','regenerateBtn','moreSpecificBtn','shorterBtn','strongerOpeningBtn'].forEach(id => {
+      document.getElementById(id).disabled = false;
+    });
+  }
+
+  function setLoading(on) {
+    const el = document.getElementById('letterOutput');
+    const btn = document.getElementById('generateBtn');
+    if (on) {
+      el.className = 'letter-card';
+      el.innerHTML = `<div class="loading-state"><div class="spinner"></div><div>Crafting your cover letter...</div></div>`;
+      btn.disabled = true;
+      ['copyBtn','downloadBtn','regenerateBtn','moreSpecificBtn','shorterBtn','strongerOpeningBtn'].forEach(id => {
+        document.getElementById(id).disabled = true;
+      });
+    } else {
+      btn.disabled = false;
+    }
+  }
+
+  // Improve
+  async function improveLetter(type) {
+    if (!currentLetter) return;
+    const apiKey = document.getElementById('apiKeyInput').value.trim();
+    if (!apiKey) return showError('Please enter your Gemini API key.');
+
+    let prompt;
+    if (type === 'specific') {
+      prompt = `Make this cover letter more specific with concrete examples and numbers where possible. Keep the same tone and structure.\n\nLetter: ${currentLetter}\n\nReturn JSON: { "coverLetter": "improved letter" }`;
+    } else if (type === 'shorter') {
+      prompt = `Trim this cover letter to its most essential points. Remove any filler. Keep the best parts.\n\nLetter: ${currentLetter}\n\nReturn JSON: { "coverLetter": "shorter letter" }`;
+    } else if (type === 'opening') {
+      prompt = `Rewrite only the first paragraph of this cover letter with a more compelling hook. Return the full letter with the new opening.\n\nLetter: ${currentLetter}\n\nReturn JSON: { "coverLetter": "full letter with new opening" }`;
+    }
+
+    await callGemini(prompt, apiKey);
+  }
+
+  // Regenerate
+  function regenerateLetter() {
+    generateLetter();
+  }
+
+  // Copy
+  function copyLetter() {
+    if (!currentLetter) return;
+    navigator.clipboard.writeText(currentLetter).then(() => showToast('Copied to clipboard!')).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = currentLetter;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Copied!');
+    });
+  }
+
+  // Download
+  function downloadLetter() {
+    if (!currentLetter) return;
+    const company = document.getElementById('companyInput').value.trim() || 'company';
+    const job = document.getElementById('jobTitleInput').value.trim() || 'job';
+    const name = (document.getElementById('nameInput').value.trim() || 'cover-letter')
+      .toLowerCase().replace(/\s+/g, '-');
+    const filename = `cover-letter-${name}-${company.toLowerCase().replace(/\s+/g,'-')}.txt`;
+    const blob = new Blob([currentLetter], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Downloaded!');
+  }
+
+  // Saved Letters
+  function saveLetter(text) {
+    const company = document.getElementById('companyInput').value.trim() || 'Unknown';
+    const job = document.getElementById('jobTitleInput').value.trim() || 'Unknown';
+    let saved = JSON.parse(localStorage.getItem('cl_saved') || '[]');
+    saved.unshift({
+      id: Date.now(),
+      label: `${job} @ ${company}`,
+      text,
+      date: new Date().toLocaleDateString()
+    });
+    saved = saved.slice(0, 5);
+    localStorage.setItem('cl_saved', JSON.stringify(saved));
+    renderSaved();
+  }
+
+  function renderSaved() {
+    const saved = JSON.parse(localStorage.getItem('cl_saved') || '[]');
+    const el = document.getElementById('savedList');
+    if (!saved.length) {
+      el.innerHTML = '<div class="empty-saved">No saved letters yet. Generated letters are saved automatically.</div>';
+      return;
+    }
+    el.innerHTML = saved.map(s => `
+      <div class="saved-item" onclick="loadSaved(${s.id})">
+        <div>
+          <div class="saved-item-label">${escHtml(s.label)}</div>
+          <div class="saved-item-meta">${s.date} · ${s.text.trim().split(/\s+/).length} words</div>
+        </div>
+        <button class="saved-item-del" onclick="deleteSaved(event, ${s.id})" title="Delete">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function loadSaved(id) {
+    const saved = JSON.parse(localStorage.getItem('cl_saved') || '[]');
+    const item = saved.find(s => s.id === id);
+    if (!item) return;
+    currentLetter = item.text;
+    renderLetter(item.text, '');
+    showToast('Letter loaded!');
+  }
+
+  function deleteSaved(e, id) {
+    e.stopPropagation();
+    let saved = JSON.parse(localStorage.getItem('cl_saved') || '[]');
+    saved = saved.filter(s => s.id !== id);
+    localStorage.setItem('cl_saved', JSON.stringify(saved));
+    renderSaved();
+  }
+
+  // Error
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+  function hideError() {
+    document.getElementById('errorMsg').style.display = 'none';
+  }
+
+  // Toast
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Helpers
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function escRegex(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  // Init saved
+  renderSaved();
+</script>
+</body>
+</html>
